@@ -134,6 +134,13 @@ with gr.Blocks(
         "This leaderboard evaluates leading Large Language Models on the Konkur 1404 (Iranian university-entrance exam) First Session (Nobat 1).\n\n"
         "We prioritize open-source models with strong Persian-language support."
     )
+    gr.Markdown(
+        "### Support the benchmark\n"
+        "Running evaluations costs OpenRouter credits. If you would like to sponsor API usage, "
+        "please [buy credits on OpenRouter](https://openrouter.ai/pricing) and contact us through "
+        "the [project repository](https://github.com/mshojaei77/konkur-eval) so we can coordinate the evaluation. "
+        "Donations and compute sponsorships are also welcome through the repository."
+    )
 
     with gr.Tabs():
         with gr.Tab("Overall"):
