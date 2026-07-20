@@ -172,6 +172,10 @@ def timed_choice(prompt, timeout=30, default='y'):
 
 import openai
 
+class ModelRateLimitedError(RuntimeError):
+    """Signal that the current model should be abandoned for this run."""
+
+
 def chat_with_retries(messages, model_name, max_retries=3):
     delay = 1.0
     for attempt in range(max_retries):
@@ -198,6 +202,10 @@ def chat_with_retries(messages, model_name, max_retries=3):
                 raise
             time.sleep(delay)
             delay = min(8.0, delay * 2)
+        except openai.RateLimitError as e:
+            raise ModelRateLimitedError(
+                f"Model {model_name} is rate-limited; switching to the next model."
+            ) from e
         except openai.AuthenticationError as e:
             raise RuntimeError(
                 "Provider authentication failed (HTTP 401). Check "
@@ -357,6 +365,8 @@ def evaluate_model(model_name):
                     resp = chat_with_retries(messages, model_name)
                     prediction_text = resp.choices[0].message.content.strip()
                     pred = extract_answer(prediction_text)
+                except ModelRateLimitedError:
+                    raise
                 except openai.NotFoundError as e:
                     error_str = str(e).lower()
                     if "support image" in error_str or "endpoint" in error_str:
@@ -514,6 +524,9 @@ def evaluate_model(model_name):
             file_handles[exam].write(json.dumps(result_record, ensure_ascii=False) + "\n")
             file_handles[exam].flush()
 
+    except ModelRateLimitedError as e:
+        print(f"\n[SKIP MODEL] {e}")
+        return "rate_limited"
     finally:
         for fh in file_handles.values():
             fh.close()
@@ -696,7 +709,9 @@ def run_benchmark():
     models = get_models()
     for m in models:
         print(f"Evaluating model: {m}")
-        evaluate_model(m)
+        status = evaluate_model(m)
+        if status == "rate_limited":
+            print(f"Continuing with the next configured model after {m}.")
     
     generate_leaderboard()
 
