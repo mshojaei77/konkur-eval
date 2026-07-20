@@ -68,6 +68,18 @@ EVAL_MAX_SAMPLES=0
 
 `EVAL_EXAMS` accepts a comma-separated list or `all`. Set `EVAL_MAX_SAMPLES` to a small positive number for a smoke run, or `0` to evaluate every selected question. Never commit `.env`; it is ignored by Git.
 
+### If uv times out downloading a wheel
+
+The first `uv run` may need to download compiled wheels such as `jiter`. A timeout from `files.pythonhosted.org` is a network/package-index issue, not a benchmark failure. Retry with a longer timeout and serialized downloads:
+
+```powershell
+$env:UV_HTTP_TIMEOUT = "180"
+$env:UV_CONCURRENT_DOWNLOADS = "1"
+uv sync
+```
+
+If the public index is slow or blocked on your network, configure a reachable package mirror for the current PowerShell session with `UV_INDEX_URL`, then run `uv sync` again. Keep the mirror URL out of committed project files unless it is an intentional project-wide choice.
+
 ## Run an evaluation
 
 Run commands from the repository root because the benchmark and publishing utilities resolve paths from the current working directory:
