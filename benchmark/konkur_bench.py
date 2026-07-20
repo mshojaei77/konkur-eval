@@ -198,18 +198,12 @@ def chat_with_retries(messages, model_name, max_retries=3):
                 raise
             time.sleep(delay)
             delay = min(8.0, delay * 2)
+        except openai.AuthenticationError as e:
+            raise RuntimeError(
+                "Provider authentication failed (HTTP 401). Check "
+                "EVAL_SUBJECT_BASE_URL and EVAL_SUBJECT_API_KEY in .env."
+            ) from e
         except Exception as e:
-            # Play beep sound - try multiple methods to ensure it's heard
-            try:
-                import winsound
-                # Play a system sound first (often louder/more reliable)
-                winsound.MessageBeep(winsound.MB_ICONHAND)
-                # Then a specific frequency beep
-                winsound.Beep(2500, 1000) # 2500Hz for 1000ms
-            except ImportError:
-                # Fallback for non-Windows or if winsound fails
-                print('\a')
-                
             print(f"Retry {attempt+1}/{max_retries} due to error: {e}")
             if attempt == max_retries - 1:
                 raise
