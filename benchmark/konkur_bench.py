@@ -183,8 +183,7 @@ def chat_with_retries(messages, model_name, max_retries=3):
             resp = client.chat.completions.create(
                 model=model_name,
                 messages=messages,
-                temperature=0,
-                max_tokens=128000
+                temperature=0.1,
             )
             
             # Validate response content
